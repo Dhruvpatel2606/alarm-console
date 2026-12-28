@@ -1,0 +1,15 @@
+.nt-page-boundary-fallback {
+  padding: var(--nt-space-lg);
+}
+
+.nt-page-boundary-error {
+  padding: var(--nt-space-lg);
+  border: 1px solid var(--nt-border-color);
+  border-radius: var(--nt-radius-md);
+}
+
+.nt-page-boundary-retry {
+  margin-top: var(--nt-space-md);
+  padding: var(--nt-space-xs) var(--nt-space-md);
+  cursor: pointer;
+}
