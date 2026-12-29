@@ -1,0 +1,18 @@
+.nt-alarm-list-page {
+  padding: var(--nt-space-lg);
+}
+
+.nt-alarm-list-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--nt-space-md);
+  margin: var(--nt-space-md) 0;
+}
+
+.nt-alarm-list-filter {
+  min-width: 180px;
+}
+
+.nt-alarm-list-search {
+  max-width: 300px;
+}

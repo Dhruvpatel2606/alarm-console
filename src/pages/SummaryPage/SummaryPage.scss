@@ -1,0 +1,10 @@
+.nt-summary-page {
+  padding: var(--nt-space-lg);
+}
+
+.nt-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--nt-space-md);
+  margin-top: var(--nt-space-md);
+}

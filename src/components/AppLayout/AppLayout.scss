@@ -1,0 +1,28 @@
+.nt-app-shell {
+  min-height: 100vh;
+  background-color: var(--nt-bg);
+  color: var(--nt-text);
+}
+
+.nt-app-nav {
+  display: flex;
+  gap: var(--nt-space-lg);
+  padding: var(--nt-space-md) var(--nt-space-lg);
+  background-color: var(--nt-surface);
+  border-bottom: 1px solid var(--nt-border-color);
+}
+
+.nt-app-link {
+  color: var(--nt-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nt-app-link:hover {
+  color: var(--nt-focus-color);
+}
+
+.nt-app-main {
+  max-width: 1100px;
+  margin: 0 auto;
+}

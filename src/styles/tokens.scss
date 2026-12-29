@@ -1,0 +1,30 @@
+:root {
+  --nt-bg: #f5f7fa;
+  --nt-surface: #ffffff;
+  --nt-text: #1f2937;
+  --nt-text-muted: #6b7280;
+  --nt-border-color: #d1d5db;
+  --nt-focus-color: #1677ff;
+
+  --nt-space-xs: 4px;
+  --nt-space-sm: 8px;
+  --nt-space-md: 16px;
+  --nt-space-lg: 24px;
+
+  --nt-radius-md: 8px;
+}
+
+[data-theme='dark'] {
+  --nt-bg: #141414;
+  --nt-surface: #1f1f1f;
+  --nt-text: #f3f4f6;
+  --nt-text-muted: #9ca3af;
+  --nt-border-color: #424242;
+  --nt-focus-color: #4096ff;
+}
+
+/* Visible outline when navigating with keyboard (Tab key) */
+:focus-visible {
+  outline: 2px solid var(--nt-focus-color);
+  outline-offset: 2px;
+}
