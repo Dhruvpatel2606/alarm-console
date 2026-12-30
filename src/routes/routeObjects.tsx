@@ -8,7 +8,11 @@ const SummaryPage = lazy(() => import('@src/pages/SummaryPage/SummaryPage'));
 // oxlint-disable-next-line react/only-export-components
 const AlarmListPage = lazy(() => import('@src/pages/AlarmListPage/AlarmListPage'));
 // oxlint-disable-next-line react/only-export-components
+const AlarmDetailPage = lazy(() => import('@src/pages/AlarmDetailPage/AlarmDetailPage'));
+// oxlint-disable-next-line react/only-export-components
 const SettingsPage = lazy(() => import('@src/pages/SettingsPage/SettingsPage'));
+// oxlint-disable-next-line react/only-export-components
+const NotFoundPage = lazy(() => import('@src/pages/NotFoundPage/NotFoundPage'));
 
 export const routeObjects: RouteObject[] = [
   {
@@ -31,10 +35,26 @@ export const routeObjects: RouteObject[] = [
         ),
       },
       {
+        path: '/alarms/:alarmId',
+        element: (
+          <PageBoundary key="/alarms/:alarmId">
+            <AlarmDetailPage />
+          </PageBoundary>
+        ),
+      },
+      {
         path: '/settings',
         element: (
           <PageBoundary key="/settings">
             <SettingsPage />
+          </PageBoundary>
+        ),
+      },
+      {
+        path: '*',
+        element: (
+          <PageBoundary key="*">
+            <NotFoundPage />
           </PageBoundary>
         ),
       },

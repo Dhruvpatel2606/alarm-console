@@ -1,0 +1,15 @@
+.nt-alarm-detail-page {
+  padding: var(--nt-space-lg);
+}
+
+.nt-alarm-detail-back {
+  display: inline-block;
+  margin-bottom: var(--nt-space-md);
+  color: var(--nt-focus-color);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nt-alarm-detail-back:hover {
+  text-decoration: underline;
+}

@@ -2,6 +2,7 @@ import { Button, Empty, Input, Result, Select, Skeleton, Table, Tag, Tooltip, Ty
 import type { TableColumnsType } from 'antd';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
+import { Link } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 import { useAlarms } from '@src/hooks/useAlarms';
 import type { Alarm, AlarmSeverity } from '@src/mock/alarms';
@@ -39,6 +40,9 @@ const COLUMNS: TableColumnsType<Alarm> = [
     title: 'Title',
     dataIndex: 'title',
     key: 'title',
+    render: (text: string, record: Alarm) => (
+      <Link to={`/alarms/${record.id}`}>{text}</Link>
+    ),
   },
   {
     title: 'Source',
