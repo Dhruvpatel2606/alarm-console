@@ -26,7 +26,7 @@ export function useAlarms(): UseAlarmsResult {
       try {
         const result = await getAlarms();
         if (isMounted) {
-          setData(result);
+          setData(result.alarms);
         }
       } catch (err) {
         if (isMounted) {

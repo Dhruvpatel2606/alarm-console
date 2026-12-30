@@ -11,6 +11,19 @@ export interface Alarm {
   status: AlarmStatus;
   timestamp: string;
   description: string;
+  notes?: string;
+}
+
+export interface CreateAlarmInput {
+  title: string;
+  severity: AlarmSeverity;
+  assetName: string;
+  notes?: string;
+}
+
+export interface AlarmsResponse {
+  alarms: Alarm[];
+  lastSeq: number;
 }
 
 // 3. Helper to create a time like "5 minutes ago"
@@ -19,7 +32,7 @@ function minutesAgo(minutes: number): string {
   return new Date(pastTime).toISOString();
 }
 
-// 4. Fake alarm list
+// 4. Default demo alarm list
 export const mockAlarms: Alarm[] = [
   {
     id: '1',
