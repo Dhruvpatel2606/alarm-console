@@ -7,6 +7,7 @@ export interface Alarm {
   id: string;
   title: string;
   source: string;
+  assetName: string;
   severity: AlarmSeverity;
   status: AlarmStatus;
   timestamp: string;
@@ -21,23 +22,19 @@ export interface CreateAlarmInput {
   notes?: string;
 }
 
-export interface AlarmsResponse {
-  alarms: Alarm[];
-  lastSeq: number;
-}
-
 // 3. Helper to create a time like "5 minutes ago"
 function minutesAgo(minutes: number): string {
   const pastTime = Date.now() - minutes * 60 * 1000;
   return new Date(pastTime).toISOString();
 }
 
-// 4. Default demo alarm list
+// 4. Fake alarm list
 export const mockAlarms: Alarm[] = [
   {
     id: '1',
     title: 'Database is full',
     source: 'db-1',
+    assetName: 'db-1',
     severity: 'critical',
     status: 'active',
     timestamp: minutesAgo(3),
@@ -47,6 +44,7 @@ export const mockAlarms: Alarm[] = [
     id: '2',
     title: 'CPU usage is high',
     source: 'server-2',
+    assetName: 'server-2',
     severity: 'major',
     status: 'acknowledged',
     timestamp: minutesAgo(15),
@@ -56,6 +54,7 @@ export const mockAlarms: Alarm[] = [
     id: '3',
     title: 'Slow response time',
     source: 'api-1',
+    assetName: 'api-1',
     severity: 'minor',
     status: 'active',
     timestamp: minutesAgo(45),
@@ -65,6 +64,7 @@ export const mockAlarms: Alarm[] = [
     id: '4',
     title: 'Certificate expiring soon',
     source: 'proxy-1',
+    assetName: 'proxy-1',
     severity: 'warning',
     status: 'resolved',
     timestamp: minutesAgo(120),
@@ -74,6 +74,7 @@ export const mockAlarms: Alarm[] = [
     id: '5',
     title: 'Memory leak detected',
     source: 'worker-3',
+    assetName: 'worker-3',
     severity: 'critical',
     status: 'active',
     timestamp: minutesAgo(8),
@@ -83,6 +84,7 @@ export const mockAlarms: Alarm[] = [
     id: '6',
     title: 'Disk space running low',
     source: 'storage-1',
+    assetName: 'storage-1',
     severity: 'major',
     status: 'active',
     timestamp: minutesAgo(32),
@@ -92,6 +94,7 @@ export const mockAlarms: Alarm[] = [
     id: '7',
     title: 'Cache miss rate elevated',
     source: 'redis-1',
+    assetName: 'redis-1',
     severity: 'warning',
     status: 'acknowledged',
     timestamp: minutesAgo(75),
@@ -101,6 +104,7 @@ export const mockAlarms: Alarm[] = [
     id: '8',
     title: 'Scheduled backup delayed',
     source: 'backup-job',
+    assetName: 'backup-job',
     severity: 'warning',
     status: 'resolved',
     timestamp: minutesAgo(210),
@@ -110,6 +114,7 @@ export const mockAlarms: Alarm[] = [
     id: '9',
     title: 'Authentication service unreachable',
     source: 'auth-api-1',
+    assetName: 'auth-api-1',
     severity: 'critical',
     status: 'active',
     timestamp: minutesAgo(1),
@@ -119,6 +124,7 @@ export const mockAlarms: Alarm[] = [
     id: '10',
     title: 'Deprecated API version in use',
     source: 'gateway-2',
+    assetName: 'gateway-2',
     severity: 'warning',
     status: 'acknowledged',
     timestamp: minutesAgo(360),

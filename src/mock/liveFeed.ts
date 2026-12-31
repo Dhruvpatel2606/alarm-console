@@ -1,118 +1,106 @@
 import type { Alarm, AlarmSeverity } from './alarms';
 import {
   getCurrentSeq,
-  loadAlarmsFromStorage,
-  saveAlarmsToStorage,
+  readStoredAlarms,
   setCurrentSeq,
+  writeStoredAlarms,
 } from './mockApi';
 
 export type LiveAlarmEvent =
   | { type: 'new'; seq: number; alarm: Alarm }
   | { type: 'updated'; seq: number; alarm: Alarm }
-  | { type: 'cleared'; seq: number; alarmId: string };
+  | { type: 'cleared'; seq: number; id: string };
 
-const SAMPLE_TITLES: readonly string[] = [
-  'High error rate on checkout',
-  'Worker queue depth rising',
-  'Replica lag above threshold',
-  'TLS handshake latency spike',
-  'Node heartbeat delayed',
+const SAMPLE_ASSETS = ['auth-api-1', 'db-primary', 'cache-02', 'edge-proxy', 'billing-svc'];
+const SAMPLE_TITLES = [
+  'Connection spike detected',
+  'High memory pressure',
+  'Request queue growing',
+  'Disk latency elevated',
+  'Health check timeout',
 ];
+const SEVERITIES: AlarmSeverity[] = ['critical', 'major', 'minor', 'warning'];
 
-const SAMPLE_ASSETS: readonly string[] = [
-  'checkout-svc',
-  'queue-worker-2',
-  'db-replica-1',
-  'edge-proxy-2',
-  'node-west-4',
-];
-
-const SEVERITIES: readonly AlarmSeverity[] = ['critical', 'major', 'minor', 'warning'];
-
-function randomItem<T>(items: readonly T[]): T {
-  const index = Math.floor(Math.random() * items.length);
-  return items[index];
+function pickRandom<T>(items: T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
 }
 
-function generateNextEvent(): LiveAlarmEvent | null {
-  let alarms: Alarm[];
+function buildNextEvent(nextSeq: number): LiveAlarmEvent | null {
   try {
-    alarms = loadAlarmsFromStorage();
+    const alarms = readStoredAlarms();
+    const roll = Math.random();
+
+    // 1. Create a new alarm (~45% of events or when list is small)
+    if (roll < 0.45 || alarms.length < 3) {
+      const asset = pickRandom(SAMPLE_ASSETS);
+      const newAlarm: Alarm = {
+        id: `${Date.now()}-${nextSeq}`,
+        title: pickRandom(SAMPLE_TITLES),
+        source: asset,
+        assetName: asset,
+        severity: pickRandom(SEVERITIES),
+        status: 'active',
+        timestamp: new Date().toISOString(),
+        description: `Live event #${nextSeq} reported by ${asset}.`,
+      };
+      writeStoredAlarms([newAlarm, ...alarms]);
+      return { type: 'new', seq: nextSeq, alarm: newAlarm };
+    }
+
+    // 2. Update an existing active alarm to acknowledged (~35%)
+    const active = alarms.filter((a) => a.status === 'active');
+    if (roll < 0.8 && active.length > 0) {
+      const target = pickRandom(active);
+      const updated: Alarm = { ...target, status: 'acknowledged' };
+      writeStoredAlarms(alarms.map((a) => (a.id === target.id ? updated : a)));
+      return { type: 'updated', seq: nextSeq, alarm: updated };
+    }
+
+    // 3. Clear (resolve & remove) an older alarm (~20%)
+    const target = alarms[alarms.length - 1];
+    writeStoredAlarms(alarms.filter((a) => a.id !== target.id));
+    return { type: 'cleared', seq: nextSeq, id: target.id };
   } catch {
+    // Skip emitting if localStorage was intentionally corrupted for testing
     return null;
   }
-
-  const nextSeq = getCurrentSeq() + 1;
-  setCurrentSeq(nextSeq);
-
-  const roll = Math.random();
-  let event: LiveAlarmEvent;
-
-  if (roll < 0.45 || alarms.length === 0) {
-    const maxId = alarms.reduce((max, item) => {
-      const num = Number(item.id);
-      return Number.isFinite(num) && num > max ? num : max;
-    }, 0);
-    const asset = randomItem(SAMPLE_ASSETS);
-    const alarm: Alarm = {
-      id: String(maxId + 1),
-      title: randomItem(SAMPLE_TITLES),
-      source: asset,
-      severity: randomItem(SEVERITIES),
-      status: 'active',
-      timestamp: new Date().toISOString(),
-      description: `Live alert detected on ${asset}.`,
-    };
-    saveAlarmsToStorage([alarm, ...alarms]);
-    event = { type: 'new', seq: nextSeq, alarm };
-  } else if (roll < 0.8) {
-    const target = randomItem(alarms);
-    const updated: Alarm = {
-      ...target,
-      status: target.status === 'active' ? 'acknowledged' : 'resolved',
-      timestamp: new Date().toISOString(),
-    };
-    saveAlarmsToStorage(alarms.map((a) => (a.id === target.id ? updated : a)));
-    event = { type: 'updated', seq: nextSeq, alarm: updated };
-  } else {
-    const target = randomItem(alarms);
-    saveAlarmsToStorage(alarms.filter((a) => a.id !== target.id));
-    event = { type: 'cleared', seq: nextSeq, alarmId: target.id };
-  }
-
-  // Intentionally skip ~1 in 20 events so consumers experience and recover from seq gaps
-  if (Math.random() < 0.05) {
-    console.info('[liveFeed] Intentionally skipped delivering seq', nextSeq);
-    return null;
-  }
-
-  return event;
 }
 
-// Emits an event every 2-5 seconds and returns an unsubscribe function
+// Emits a live event every 2-5 seconds; skips ~1 in 20 events on purpose to create a seq gap
 export function subscribe(onEvent: (event: LiveAlarmEvent) => void): () => void {
-  let timer: ReturnType<typeof setTimeout> | null = null;
   let active = true;
+  let timerId: ReturnType<typeof setTimeout> | null = null;
 
   function scheduleNext(): void {
     if (!active) return;
-    const waitMs = 2000 + Math.floor(Math.random() * 3000);
-    timer = setTimeout(() => {
+    const delayMs = 2000 + Math.floor(Math.random() * 3000);
+
+    timerId = setTimeout(() => {
       if (!active) return;
-      const event = generateNextEvent();
+
+      const nextSeq = getCurrentSeq() + 1;
+      setCurrentSeq(nextSeq);
+      const event = buildNextEvent(nextSeq);
+
       if (event) {
-        onEvent(event);
+        const shouldSkip = Math.random() < 0.05; // ~1 in 20 skipped intentionally
+        if (shouldSkip) {
+          console.warn(`LiveFeed intentionally skipped event seq=${nextSeq} (gap created)`);
+        } else {
+          onEvent(event);
+        }
       }
+
       scheduleNext();
-    }, waitMs);
+    }, delayMs);
   }
 
   scheduleNext();
 
   return () => {
     active = false;
-    if (timer !== null) {
-      clearTimeout(timer);
+    if (timerId !== null) {
+      clearTimeout(timerId);
     }
   };
 }
